@@ -1,0 +1,9 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/spin/spin",
+    "pages/menu/menu",
+    "pages/history/history",
+    "pages/about/about"
+  ]
+}
