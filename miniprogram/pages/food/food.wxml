@@ -1,0 +1,84 @@
+<view class="food-page ds-page theme-{{theme}}">
+  <view class="food-header">
+    <view class="food-title-block">
+      <text class="food-kicker">FOOD LIBRARY</text>
+      <text class="food-title">我的菜单</text>
+    </view>
+    <button class="food-add-button" hover-class="food-action--pressed" bindtap="onAddTap">添加</button>
+  </view>
+
+  <view class="food-tabs" aria-label="菜单分类">
+    <button
+      wx:for="{{categories}}"
+      wx:key="key"
+      class="food-tab {{item.key === category ? 'food-tab--active' : ''}}"
+      data-category="{{item.key}}"
+      hover-class="food-action--pressed"
+      bindtap="onCategoryTap"
+    >{{item.label}}</button>
+  </view>
+
+  <view wx:if="{{showForm}}" class="food-form">
+    <view class="food-form-header">
+      <text class="food-form-title">{{formTitle}}</text>
+      <button class="food-form-close" hover-class="food-action--pressed" bindtap="closeForm" aria-label="关闭">×</button>
+    </view>
+
+    <text class="food-form-label">食物名称</text>
+    <input
+      class="food-form-input"
+      value="{{formName}}"
+      maxlength="40"
+      placeholder="输入食物名称"
+      bindinput="onNameInput"
+    />
+
+    <view class="food-form-categories">
+      <button
+        wx:for="{{categories}}"
+        wx:key="key"
+        class="food-form-category {{item.key === formCategory ? 'food-form-category--active' : ''}}"
+        data-category="{{item.key}}"
+        hover-class="food-action--pressed"
+        bindtap="onFormCategoryTap"
+      >{{item.label}}</button>
+    </view>
+
+    <view wx:if="{{editingId}}" class="food-form-enabled">
+      <text>参与随机</text>
+      <switch checked="{{formEnabled}}" color="#FF6B4A" bindchange="onEnabledChange" />
+    </view>
+
+    <view class="food-form-actions">
+      <button class="food-form-cancel" hover-class="food-action--pressed" bindtap="closeForm">取消</button>
+      <button class="food-form-save" hover-class="food-action--pressed" bindtap="onSaveTap">保存</button>
+    </view>
+  </view>
+
+  <view wx:if="{{!foods.length}}" class="food-empty">
+    <view class="food-empty-mark" aria-hidden="true">＋</view>
+    <text class="food-empty-title">当前分类还没有食物</text>
+    <text class="food-empty-hint">加一道你喜欢的，让下一次选择更像你的口味。</text>
+    <button class="food-empty-action" hover-class="food-action--pressed" bindtap="onAddTap">添加第一道菜</button>
+  </view>
+
+  <view wx:else class="food-list">
+    <view wx:for="{{foods}}" wx:key="id" class="food-item">
+      <view class="food-item-main">
+        <text class="food-item-name">{{item.name}}</text>
+        <view class="food-item-meta">
+          <text class="food-item-tag">{{item.categoryLabel}}</text>
+          <text class="food-item-tag food-item-source">{{item.sourceLabel}}</text>
+          <text class="food-item-tag food-item-status {{item.enabled ? 'food-item-status--on' : ''}}">
+            {{item.enabled ? '启用' : '停用'}}
+          </text>
+        </view>
+      </view>
+
+      <view wx:if="{{item.source === 'user'}}" class="food-item-actions">
+        <button data-food="{{item}}" hover-class="food-action--pressed" bindtap="onEditTap">编辑</button>
+        <button data-food="{{item}}" hover-class="food-action--pressed" bindtap="onDeleteTap">删除</button>
+      </view>
+    </view>
+  </view>
+</view>

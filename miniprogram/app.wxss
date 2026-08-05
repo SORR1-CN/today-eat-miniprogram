@@ -1,0 +1,22 @@
+@import "styles/design-system.wxss";
+
+page,
+view,
+text,
+button,
+input {
+  box-sizing: border-box;
+}
+
+page {
+  min-height: 100%;
+  background: var(--bg-material, #F2F4F3);
+  color: var(--text-primary, #1F2933);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  transition: background 240ms ease, color 180ms ease;
+}
+
+button,
+input {
+  font-family: inherit;
+}

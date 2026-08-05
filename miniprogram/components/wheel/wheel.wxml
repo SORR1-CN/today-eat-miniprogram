@@ -1,0 +1,17 @@
+<view class="wheel wheel--{{visualState}}" role="img" aria-label="本轮候选项">
+  <view
+    class="wheel__disc"
+    style="{{discStyle}} {{discBackgroundStyle}}"
+  >
+    <view
+      wx:for="{{sectorItems}}"
+      wx:key="index"
+      class="wheel__sector"
+      hidden="{{!item.showLabel}}"
+      style="{{item.sectorStyle}}"
+    >
+      <text class="wheel__label" style="{{item.labelStyle}}">{{item.label}}</text>
+    </view>
+    <view class="wheel__hub" aria-hidden="true">?</view>
+  </view>
+</view>

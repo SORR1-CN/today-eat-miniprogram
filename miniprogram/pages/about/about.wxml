@@ -1,0 +1,85 @@
+<view class="about-page ds-page theme-{{theme}}">
+  <view class="about-header">
+    <button
+      class="about-nav-button"
+      aria-label="返回更多"
+      hover-class="about-nav-button--pressed"
+      bindtap="onBackTap"
+    >‹ 返回</button>
+    <view class="about-heading">
+      <text class="about-eyebrow">ABOUT</text>
+      <text class="about-title">关于吃啥？</text>
+    </view>
+    <button
+      class="about-nav-button about-home-button"
+      aria-label="返回首页"
+      hover-class="about-nav-button--pressed"
+      bindtap="onHomeTap"
+    >首页</button>
+  </view>
+
+  <view class="about-content">
+    <view class="about-intro">
+      <view class="about-mark brand-mark" aria-hidden="true">
+        <view class="brand-mark__plate"></view>
+        <view class="brand-mark__pointer"></view>
+      </view>
+      <text class="about-product-name">吃啥？</text>
+      <text class="about-product-description">一个帮助你快速决定每日饮食的随机转盘小工具。</text>
+      <text class="about-intro-note">把纠结交给一点点运气。</text>
+    </view>
+
+    <view class="about-card about-feature-card">
+      <view class="about-section-heading">
+        <text class="about-section-kicker">能做什么</text>
+        <text class="about-section-caption">简单一点，今天吃什么交给它</text>
+      </view>
+      <view class="about-feature-list">
+        <view wx:for="{{featureItems}}" wx:key="*this" class="about-feature-row">
+          <text class="about-feature-dot" aria-hidden="true">•</text>
+          <text class="about-feature-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="about-card about-meta-card">
+      <view class="about-meta-row">
+        <text class="about-meta-label">Version</text>
+        <text class="about-meta-value">v1.0.0</text>
+      </view>
+      <view class="about-meta-row about-meta-row--email">
+        <text class="about-meta-label">Feedback</text>
+        <button
+          class="about-email"
+          aria-label="复制反馈邮箱"
+          hover-class="about-inline-action--pressed"
+          bindtap="onEmailTap"
+        >{{email}}</button>
+      </view>
+    </view>
+
+    <view class="about-open-source">
+      <text class="about-open-source-label">开源信息</text>
+      <text class="about-open-source-value">敬请期待</text>
+    </view>
+
+    <view class="about-signature">
+      <view class="about-signature-block">
+        <text class="about-signature-label">设计初衷</text>
+        <text class="about-signature-text">有时候只是纠结今天吃什么，所以做了这个小工具。</text>
+      </view>
+      <view class="about-signature-block about-signature-block--inline">
+        <text class="about-signature-label">作者</text>
+        <text class="about-signature-value">SoRR1</text>
+      </view>
+      <view class="about-signature-block">
+        <text class="about-signature-label">致谢</text>
+        <text class="about-signature-text">感谢 ChatGPT、Codex 助我两臂之力。</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="about-footer">
+    <text>Made with a little indecision.</text>
+  </view>
+</view>

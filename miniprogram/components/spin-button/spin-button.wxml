@@ -1,0 +1,9 @@
+<button
+  class="spin-button"
+  loading="{{loading}}"
+  disabled="{{loading}}"
+  hover-class="spin-button--pressed"
+  bindtap="onTap"
+>
+  {{loading ? '正在思考…' : '开始转盘'}}
+</button>

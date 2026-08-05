@@ -1,0 +1,223 @@
+.spin-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: calc(16rpx + env(safe-area-inset-top)) var(--space-page-x, 32rpx) calc(24rpx + env(safe-area-inset-bottom));
+  background: var(--ds-bg, #FFF9F5);
+  color: var(--ds-text, #1F2933);
+}
+
+.spin-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72rpx;
+  margin-bottom: 20rpx;
+}
+
+.spin-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.spin-kicker {
+  color: var(--ds-primary-strong, #D9533A);
+  font-size: 22rpx;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 1rpx;
+}
+
+.spin-title {
+  margin-top: 6rpx;
+  color: var(--ds-text, #1F2933);
+  font-size: var(--text-title, 40rpx);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.spin-wheel-region {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.spin-wheel-stage {
+  position: relative;
+  width: calc(100vw - 64rpx);
+  max-width: 640rpx;
+  height: calc(100vw - 64rpx);
+  max-height: 640rpx;
+  flex-shrink: 0;
+}
+
+.spin-combo-wheel-grid {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 720rpx;
+  padding: 0 8rpx;
+}
+
+.spin-combo-wheel-item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.spin-wheel-stage--combo {
+  width: 30vw;
+  max-width: 260rpx;
+  height: 30vw;
+  max-height: 260rpx;
+}
+
+.spin-combo-wheel-label {
+  min-height: 34rpx;
+  margin-top: 12rpx;
+  color: var(--ds-text-secondary, #6B7280);
+  font-size: 24rpx;
+  line-height: 1.4;
+}
+
+.spin-live-preview {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 88rpx;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 24rpx;
+  padding: 12rpx 20rpx;
+  border: 1rpx solid var(--ds-divider, #E7E1DC);
+  border-radius: var(--ds-radius-card, 16rpx);
+  background: var(--ds-surface, #FFFFFF);
+  box-shadow: var(--ds-shadow-card);
+  text-align: center;
+  animation: spin-preview-in 280ms ease-out both;
+}
+
+.spin-live-preview__name {
+  max-width: 100%;
+  color: var(--ds-primary-strong, #D9533A);
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.spin-live-preview__combo {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16rpx;
+  margin-top: 4rpx;
+}
+
+.spin-live-preview__combo-item {
+  min-width: 0;
+  max-width: 30%;
+  overflow: hidden;
+  color: var(--ds-primary-strong, #D9533A);
+  font-size: 24rpx;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spin-status-region {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 208rpx;
+  margin-top: 16rpx;
+}
+
+.spin-status-region .spin-idle,
+.spin-status-region .spin-error,
+.spin-status-region loading,
+.spin-status-region empty-state,
+.spin-status-region result-card {
+  animation: spin-state-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.spin-idle,
+.spin-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 260rpx;
+  text-align: center;
+}
+
+.spin-idle__message,
+.spin-error__message {
+  max-width: 560rpx;
+  color: var(--ds-text-secondary, #6B7280);
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+.spin-error__message {
+  color: var(--ds-danger, #D64545);
+}
+
+.spin-error__retry {
+  box-sizing: border-box;
+  min-width: 176rpx;
+  min-height: var(--button-height-primary, 104rpx);
+  margin-top: 24rpx;
+  padding: 0 32rpx;
+  border: 0;
+  border-radius: var(--ds-radius-control, 8rpx);
+  background: var(--primary-surface, #D37461);
+  color: var(--text-on-primary, #FFFFFF);
+  font-size: 28rpx;
+  line-height: var(--button-height-primary, 104rpx);
+  transition: transform 120ms ease, opacity 120ms ease, box-shadow 120ms ease;
+}
+
+.spin-error__retry::after {
+  border: 0;
+}
+
+.spin-error__retry:active {
+  opacity: 0.82;
+  transform: translateY(2rpx) scale(0.99);
+  box-shadow: var(--ds-shadow-pressed);
+}
+
+.spin-action-region {
+  min-height: var(--button-height-primary, 104rpx);
+  margin-top: 8rpx;
+}
+
+@keyframes spin-preview-in {
+  from {
+    opacity: 0.72;
+    transform: translateY(6rpx);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin-state-in {
+  from {
+    opacity: 0;
+    transform: translateY(10rpx);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

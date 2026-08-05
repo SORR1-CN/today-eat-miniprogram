@@ -1,0 +1,58 @@
+<view class="history-page ds-page theme-{{theme}}">
+  <view class="history-header">
+    <button
+      class="history-back"
+      aria-label="返回更多"
+      hover-class="history-header-button--pressed"
+      bindtap="onBackTap"
+    >‹ 返回</button>
+    <view class="history-heading">
+      <text class="history-title">历史记录</text>
+      <text class="history-subtitle">看看过去决定过什么</text>
+    </view>
+    <button
+      class="history-home"
+      aria-label="返回首页"
+      hover-class="history-header-button--pressed"
+      bindtap="onHomeTap"
+    >首页</button>
+  </view>
+
+  <view wx:if="{{!items.length}}" class="history-empty">
+    <view class="history-empty-mark" aria-hidden="true">✦</view>
+    <text class="history-empty-title">还没有决定记录</text>
+    <text class="history-empty-message">把今天的纠结交给转盘，答案会留下来。</text>
+    <button class="history-empty-action" hover-class="history-action--pressed" bindtap="onSpinTap">去转一次</button>
+  </view>
+
+  <view wx:else class="history-content">
+    <view class="history-toolbar">
+      <text class="history-count">最近 {{items.length}} 条记录</text>
+      <button class="history-clear" hover-class="history-action--pressed" bindtap="onClearTap">清空</button>
+    </view>
+
+    <view class="history-list">
+      <view wx:for="{{items}}" wx:key="id" class="history-card">
+        <view class="history-card-header">
+          <text class="history-type">{{item.typeLabel}}</text>
+          <text class="history-time">{{item.timeLabel}}</text>
+          <button
+            class="history-delete"
+            data-id="{{item.id}}"
+            aria-label="删除记录"
+            hover-class="history-action--pressed"
+            bindtap="onDeleteTap"
+          >删除</button>
+        </view>
+
+        <view class="history-results">
+          <view wx:for="{{item.displayResults}}" wx:key="key" class="history-result">
+            <text class="history-result-icon" aria-hidden="true">{{item.icon}}</text>
+            <text class="history-result-label">{{item.label}}</text>
+            <text class="history-result-name">{{item.name}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

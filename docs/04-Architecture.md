@@ -16,8 +16,8 @@
 ### Home
 
 - 作为应用入口。
-- 展示分类入口并负责进入对应的 Spin 模式。
-- 提供进入 History、Menu、About 的导航入口。
+- 展示欢迎语和四个随机分类入口。
+- 通过 More 入口进入统一功能导航中心。
 - 不负责随机算法、菜单持久化或历史记录持久化。
 
 ### Spin
@@ -35,12 +35,17 @@
 - 通过统一的 Storage 工具读取历史数据。
 - 不重新执行随机逻辑，也不维护菜单数据。
 
-### Menu
+### More（`pages/more/more`）
 
-- 展示和管理用户自定义菜单。
-- 负责用户菜单的新增、编辑和删除操作编排。
-- 通过菜单数据层保存用户菜单。
-- 不直接修改系统默认菜单。
+- 作为整个 App 的功能导航中心。
+- 提供食物管理、历史记录和关于三个入口。
+- 食物管理当前进入占位页，后续再承接正式的 Food Management 能力。
+- 不直接处理菜单数据、历史记录或关于信息。
+
+### Food Management（食物管理占位）
+
+- 作为未来正式 Food Management 页面实现的占位入口。
+- 当前不实现菜单新增、编辑、删除或启用/禁用逻辑。
 
 ### About
 
@@ -54,17 +59,20 @@
 flowchart TD
     Home[Home 首页]
     Spin[Spin 转盘]
+    More[More 更多]
+    Food[Food 食物管理占位]
     History[History 历史记录]
-    Menu[Menu 菜单管理]
     About[About 关于]
 
     Home -->|选择分类| Spin
-    Home -->|查看历史| History
-    Home -->|管理菜单| Menu
-    Home -->|查看关于| About
+    Home -->|更多| More
+    More -->|食物管理| Food
+    More -->|历史记录| History
+    More -->|关于| About
     Spin -->|返回| Home
+    More -->|返回| Home
+    Food -->|返回| More
     History -->|返回| Home
-    Menu -->|返回| Home
     About -->|返回| Home
 ```
 
@@ -103,7 +111,7 @@ assets
 
 ## 3. 数据流
 
-系统菜单和用户菜单在数据层合并形成最终菜单。随机页面只消费最终菜单，不区分菜单来源；随机完成后，结果交给历史记录处理并写入本地 Storage。
+系统菜单和用户菜单在数据层合并形成最终菜单。随机页面只消费最终菜单，不区分菜单来源；随机完成后先等待用户确认，只有用户点击“就吃这个”才将最终结果交给历史记录流程并写入本地 Storage。
 
 ```mermaid
 flowchart LR
@@ -119,7 +127,8 @@ flowchart LR
     User -->|读取用户数据| Final
     Final --> Spin
     Spin --> Result
-    Result -->|写入记录| History
+    Result -->|用户点击“就吃这个”| Confirm[用户确认]
+    Confirm -->|写入一条记录| History
     History --> Storage
     Storage -->|读取历史| History
 ```
@@ -130,7 +139,7 @@ flowchart LR
 2. `User Menu` 来源于本地 Storage 中的用户自定义数据。
 3. `Final Menu` 由系统菜单与用户菜单合并得到，合并逻辑集中在 `utils`。
 4. `Spin` 根据分类从最终菜单中执行随机选择；`combo` 模式返回对应的组合结果。
-5. `Random Result` 在结果确定后写入 `history`，供 `History` 页面读取。
+5. `Random Result` 只在用户点击“就吃这个”确认后写入一条 `history` 记录；未确认结果、再次随机和离开页面都不写入 `history`。
 6. 页面不直接修改系统默认数据；用户菜单的变更只影响用户菜单数据。
 
 ## 4. Storage 规划
@@ -169,16 +178,15 @@ flowchart LR
 ```text
 Home
   ├─ CategoryButton
-  └─ DrawerMenu
+  └─ MoreButton
 
 Spin
   ├─ Wheel
   ├─ ResultDialog
   └─ FoodCard（需要展示菜单项或结果项时使用）
 
-Menu
-  ├─ FoodCard
-  └─ DrawerMenu（若页面采用统一导航）
+More
+  └─ MoreItem
 
 History
   └─ FoodCard（展示历史结果项时使用）
@@ -189,7 +197,7 @@ History
 ## 6. 架构原则
 
 - **单一职责**：页面、组件、工具、数据和资源各自只承担明确职责。
-- **一个页面一个职责**：Home 负责入口，Spin 负责随机，History 负责历史，Menu 负责用户菜单，About 负责关于信息。
+- **一个页面一个职责**：Home 负责入口，Spin 负责随机，More 负责功能导航，Food Management 负责未来的菜单管理，History 负责历史，About 负责关于信息。
 - **数据与 UI 分离**：默认数据、用户数据和数据处理逻辑不嵌入视图模板。
 - **DRY**：分类随机统一由 Spin 页面和共享工具处理，不复制分类页面和重复随机逻辑。
 - **Storage 统一管理**：本地存储 Key、默认值、校验和版本处理集中封装。

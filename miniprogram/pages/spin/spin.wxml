@@ -1,0 +1,131 @@
+<view class="spin-page ds-page theme-{{theme}}">
+  <view class="spin-header">
+    <view class="spin-heading">
+      <text class="spin-kicker">让转盘替你想一想</text>
+      <text class="spin-title">{{categoryLabel}}</text>
+    </view>
+  </view>
+
+  <view class="spin-wheel-region">
+    <view wx:if="{{!isCombo}}" class="spin-wheel-stage">
+      <wheel
+        foods="{{wheelFoods}}"
+        selected-index="{{wheelSelectedIndex}}"
+        target-angle="{{wheelTargetAngle}}"
+        visual-state="{{wheelVisualState}}"
+        duration="{{wheelDuration}}"
+        bind:stopping="onWheelStopping"
+        bind:preview="onWheelPreview"
+        bind:sectorchange="onWheelSectorChange"
+        bind:complete="onWheelComplete"
+      />
+      <pointer />
+    </view>
+    <view wx:else class="spin-combo-wheel-grid">
+      <view class="spin-combo-wheel-item">
+        <view class="spin-wheel-stage spin-wheel-stage--combo">
+          <wheel
+            foods="{{comboCandidatePools.meals}}"
+            compact="{{true}}"
+            selected-index="{{comboSelectedIndices.meals}}"
+            target-angle="{{comboTargetAngles.meals}}"
+            visual-state="{{comboVisualStates.meals}}"
+            duration="{{wheelDuration}}"
+            bind:stopping="onMealWheelStopping"
+            bind:preview="onMealWheelPreview"
+            bind:sectorchange="onMealWheelSectorChange"
+            bind:complete="onMealWheelComplete"
+          />
+          <pointer style="--pointer-scale: 0.56;" />
+        </view>
+        <text class="spin-combo-wheel-label">正餐</text>
+      </view>
+      <view class="spin-combo-wheel-item">
+        <view class="spin-wheel-stage spin-wheel-stage--combo">
+          <wheel
+            foods="{{comboCandidatePools.drinks}}"
+            compact="{{true}}"
+            selected-index="{{comboSelectedIndices.drinks}}"
+            target-angle="{{comboTargetAngles.drinks}}"
+            visual-state="{{comboVisualStates.drinks}}"
+            duration="{{wheelDuration}}"
+            bind:stopping="onDrinkWheelStopping"
+            bind:preview="onDrinkWheelPreview"
+            bind:complete="onDrinkWheelComplete"
+          />
+          <pointer style="--pointer-scale: 0.56;" />
+        </view>
+        <text class="spin-combo-wheel-label">饮品</text>
+      </view>
+      <view class="spin-combo-wheel-item">
+        <view class="spin-wheel-stage spin-wheel-stage--combo">
+          <wheel
+            foods="{{comboCandidatePools.snacks}}"
+            compact="{{true}}"
+            selected-index="{{comboSelectedIndices.snacks}}"
+            target-angle="{{comboTargetAngles.snacks}}"
+            visual-state="{{comboVisualStates.snacks}}"
+            duration="{{wheelDuration}}"
+            bind:stopping="onSnackWheelStopping"
+            bind:preview="onSnackWheelPreview"
+            bind:complete="onSnackWheelComplete"
+          />
+          <pointer style="--pointer-scale: 0.56;" />
+        </view>
+        <text class="spin-combo-wheel-label">零食</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="spin-live-preview" role="status" aria-live="polite">
+    <text wx:if="{{!isCombo}}" class="spin-live-preview__name">{{livePreviewName}}</text>
+    <view wx:else class="spin-live-preview__combo">
+      <text class="spin-live-preview__combo-item">{{comboLivePreviewNames.meals}}</text>
+      <text class="spin-live-preview__combo-item">{{comboLivePreviewNames.drinks}}</text>
+      <text class="spin-live-preview__combo-item">{{comboLivePreviewNames.snacks}}</text>
+    </view>
+  </view>
+
+  <view class="spin-status-region">
+    <loading
+      wx:if="{{status === 'Preparing'}}"
+      message="转盘正在帮你选择…"
+    />
+
+    <empty-state
+      wx:elif="{{status === 'Empty'}}"
+      message="{{emptyMessage}}"
+    />
+
+    <view wx:elif="{{status === 'Error'}}" class="spin-error" role="alert">
+      <text class="spin-error__message">{{errorMessage}}</text>
+      <button class="spin-error__retry" bindtap="onRetry">重试</button>
+    </view>
+
+    <result-card
+      wx:elif="{{status === 'Result'}}"
+      result="{{result}}"
+      eyebrow="{{resultEyebrow}}"
+      is-combo="{{isCombo}}"
+      confirmed="{{confirmed}}"
+      bind:retry="onSpinAgain"
+      bind:confirm="onConfirm"
+    />
+
+    <view wx:elif="{{status === 'Idle'}}" class="spin-idle">
+      <text class="spin-idle__message">准备好把选择交给一点点运气了吗？</text>
+    </view>
+
+    <view wx:elif="{{status === 'Spinning'}}" class="spin-idle">
+      <text class="spin-idle__message">让我想想吃什么…</text>
+    </view>
+  </view>
+
+  <view class="spin-action-region">
+    <spin-button
+      wx:if="{{status === 'Idle' || status === 'Spinning'}}"
+      loading="{{isBusy}}"
+      bind:start="onStartSpin"
+    />
+  </view>
+</view>

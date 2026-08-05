@@ -1,0 +1,3 @@
+<view class="pointer" aria-hidden="true">
+  <view class="pointer__triangle"></view>
+</view>

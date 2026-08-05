@@ -1,0 +1,22 @@
+# Local secrets and private IDE configuration
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.log
+miniprogram/project.private.config.json
+
+# Local tooling and generated temporary data
+node_modules/
+.vscode/
+.idea/
+cache/
+temp/
+tmp/
+
+# Validation captures are local evidence, not release source
+docs/*Screenshots/
+# Generated validation captures are never release source.
+输出/

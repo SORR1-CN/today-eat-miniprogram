@@ -1,0 +1,7 @@
+<view class="loading" role="status" aria-live="polite">
+  <view class="loading__indicator" aria-hidden="true">
+    <view class="loading__dot"></view>
+  </view>
+  <text class="loading__message">{{message}}</text>
+  <text class="loading__hint">先别急，答案马上就来</text>
+</view>

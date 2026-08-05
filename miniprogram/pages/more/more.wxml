@@ -1,0 +1,95 @@
+<view class="more-page ds-page theme-{{theme}}">
+  <view class="more-header">
+    <button
+      class="more-back"
+      aria-label="返回首页"
+      hover-class="more-back--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+      bindtap="onHomeTap"
+    >‹ 首页</button>
+    <text class="page-title">更多</text>
+  </view>
+
+  <view class="more-list" aria-label="功能导航">
+    <button
+      class="more-item"
+      data-route="/pages/food/food"
+      hover-class="more-item--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+      bindtap="onMoreItemTap"
+    >
+      <text class="more-item-title">我的菜单</text>
+      <text class="more-item-arrow" aria-hidden="true">›</text>
+    </button>
+
+    <button
+      class="more-item more-theme-item"
+      hover-class="more-item--pressed"
+      bindtap="onThemeTap"
+    >
+      <view class="more-item-copy">
+        <text class="more-item-title">主题模式</text>
+        <text class="more-item-subtitle">{{themePreferenceLabel}}</text>
+      </view>
+      <text class="more-item-arrow" aria-hidden="true">›</text>
+    </button>
+
+    <view class="more-item more-sound-item">
+      <view class="more-item-copy">
+        <text class="more-item-title">声音效果</text>
+        <text class="more-item-subtitle">{{soundEnabled ? '开启' : '关闭'}}</text>
+      </view>
+      <switch
+        checked="{{soundEnabled}}"
+        color="#FF6B4A"
+        aria-label="声音效果"
+        bindchange="onSoundChange"
+      />
+    </view>
+
+    <button
+      class="more-item"
+      data-route="/pages/history/history"
+      hover-class="more-item--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+      bindtap="onMoreItemTap"
+    >
+      <text class="more-item-title">历史记录</text>
+      <text class="more-item-arrow" aria-hidden="true">›</text>
+    </button>
+
+    <button
+      class="more-item"
+      data-route="/pages/about/about"
+      hover-class="more-item--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+      bindtap="onMoreItemTap"
+    >
+      <text class="more-item-title">关于</text>
+      <text class="more-item-arrow" aria-hidden="true">›</text>
+    </button>
+  </view>
+
+  <view wx:if="{{showThemeSelector}}" class="theme-selector">
+    <view class="theme-selector-header">
+      <text class="theme-selector-title">主题模式</text>
+      <button class="theme-selector-close" aria-label="关闭主题选择" hover-class="theme-selector-action--pressed" bindtap="onThemeTap">×</button>
+    </view>
+
+    <button
+      wx:for="{{themeOptions}}"
+      wx:key="value"
+      class="theme-option {{item.value === themePreference ? 'theme-option--active' : ''}}"
+      data-preference="{{item.value}}"
+      hover-class="theme-selector-action--pressed"
+      bindtap="onThemeOptionTap"
+    >
+      <text class="theme-option-label">{{item.label}}</text>
+      <text wx:if="{{item.value === themePreference}}" class="theme-option-check" aria-label="当前选择">✓</text>
+    </button>
+  </view>
+</view>

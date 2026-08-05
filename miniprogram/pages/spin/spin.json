@@ -1,0 +1,10 @@
+{
+  "usingComponents": {
+    "loading": "/components/loading/loading",
+    "empty-state": "/components/empty-state/empty-state",
+    "result-card": "/components/result-card/result-card",
+    "spin-button": "/components/spin-button/spin-button",
+    "wheel": "/components/wheel/wheel",
+    "pointer": "/components/pointer/pointer"
+  }
+}

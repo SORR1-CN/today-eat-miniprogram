@@ -1,0 +1,35 @@
+<view
+  class="result-card"
+  style="animation-duration: {{revealDuration}}ms; animation-timing-function: {{revealTiming}}; --result-reveal-offset: {{revealOffset}}rpx;"
+>
+  <view class="result-card__seal" aria-hidden="true">✓</view>
+  <text class="result-card__eyebrow">{{eyebrow}}</text>
+  <text class="result-card__lead">这一轮的答案是</text>
+
+  <view wx:if="{{isCombo}}" class="result-card__combo">
+    <view class="result-card__item">
+      <text class="result-card__label">正餐</text>
+      <text class="result-card__name">{{result.meal.name}}</text>
+    </view>
+    <view class="result-card__item">
+      <text class="result-card__label">饮品</text>
+      <text class="result-card__name">{{result.drink.name}}</text>
+    </view>
+    <view class="result-card__item">
+      <text class="result-card__label">零食</text>
+      <text class="result-card__name">{{result.snack.name}}</text>
+    </view>
+  </view>
+
+  <text wx:else class="result-card__name result-card__name--single">{{result.name}}</text>
+
+  <view class="result-card__actions">
+    <button class="result-card__retry" hover-class="result-card__button--pressed" bindtap="onRetryTap">再转一次</button>
+    <button
+      class="result-card__confirm"
+      disabled="{{confirmed}}"
+      hover-class="result-card__button--pressed"
+      bindtap="onConfirmTap"
+    >{{confirmed ? '已确认' : '就吃这个'}}</button>
+  </view>
+</view>

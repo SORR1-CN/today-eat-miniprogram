@@ -1,0 +1,85 @@
+<view class="home-page ds-page theme-{{theme}}">
+  <view class="page-header">
+    <button
+      class="menu-trigger"
+      aria-label="打开更多"
+      hover-class="menu-trigger--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+      bindtap="onMoreTap"
+    >☰</button>
+    <view class="home-brand" aria-label="吃啥">
+      <view class="home-brand-mark brand-mark" aria-hidden="true">
+        <view class="brand-mark__plate"></view>
+        <view class="brand-mark__pointer"></view>
+      </view>
+      <text class="home-brand-name">吃啥？</text>
+    </view>
+  </view>
+
+  <view class="hero-section">
+    <text class="hero-overline">今天，先别纠结</text>
+    <text class="hero-title">今天吃什么？</text>
+    <text class="hero-subtitle">把选择交给一点点运气 🍀</text>
+  </view>
+
+  <view class="category-grid" aria-label="随机分类">
+    <button
+      class="category-button category-button--combo category-button--primary"
+      data-category="combo"
+      hover-class="category-button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+      bindtap="onCategoryTap"
+    >
+      <view class="category-button__content">
+        <text class="category-button__signal" aria-hidden="true">✦</text>
+        <text class="category-label">开始决定今天吃什么</text>
+        <text class="category-hint">正餐 · 饮品 · 零食</text>
+      </view>
+    </button>
+
+    <button
+      class="category-button category-button--meal"
+      data-category="meal"
+      hover-class="category-button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+      bindtap="onCategoryTap"
+    >
+      <view class="category-button__content">
+        <text class="category-label">正餐</text>
+        <text class="category-hint">吃点热的</text>
+      </view>
+    </button>
+
+    <button
+      class="category-button category-button--drink"
+      data-category="drink"
+      hover-class="category-button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+      bindtap="onCategoryTap"
+    >
+      <view class="category-button__content">
+        <text class="category-label">饮品</text>
+        <text class="category-hint">来杯喜欢的</text>
+      </view>
+    </button>
+
+    <button
+      class="category-button category-button--snack"
+      data-category="snack"
+      hover-class="category-button--pressed"
+      hover-start-time="0"
+      hover-stay-time="100"
+      bindtap="onCategoryTap"
+    >
+      <view class="category-button__content">
+        <text class="category-label">零食</text>
+        <text class="category-hint">解解馋</text>
+      </view>
+    </button>
+
+  </view>
+</view>

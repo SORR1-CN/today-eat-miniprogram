@@ -48,7 +48,7 @@ V1.0 是 MVP 首个可用版本，目标是完成从分类选择、随机转盘�
 
 ### V1.0 完成定义
 
-- 五类页面职责清晰：Home、Spin、History、Menu、About。
+- 六类页面职责清晰：Home、Spin、More、Food Management、History、About。
 - 四种随机模式能够使用同一套 Spin 页面完成。
 - 默认菜单与用户菜单保持独立，最终菜单能够按分类合并。
 - 随机结果能够写入并从本地历史记录读取。

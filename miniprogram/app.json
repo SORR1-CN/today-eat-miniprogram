@@ -2,8 +2,10 @@
   "pages": [
     "pages/home/home",
     "pages/spin/spin",
-    "pages/menu/menu",
+    "pages/more/more",
+    "pages/food/food",
     "pages/history/history",
     "pages/about/about"
-  ]
+  ],
+  "darkmode": true
 }

@@ -1,0 +1,5 @@
+<view class="empty-state" role="status">
+  <view class="empty-state__mark" aria-hidden="true">?</view>
+  <text class="empty-state__message">{{message}}</text>
+  <text class="empty-state__hint">先准备一点菜单，转盘才有答案。</text>
+</view>
