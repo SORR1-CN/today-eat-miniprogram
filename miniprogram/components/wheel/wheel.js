@@ -775,7 +775,7 @@ function getLabelConfig(sectorCount, compact) {
   if (compact && sectorAngle < MEDIUM_SECTOR_MIN_ANGLE) {
     return {
       fontSize: 10,
-      radius: 37,
+      radius: 40,
       lineHeight: 1.05
     };
   }
@@ -783,7 +783,7 @@ function getLabelConfig(sectorCount, compact) {
   if (compact && sectorAngle < LARGE_SECTOR_MIN_ANGLE) {
     return {
       fontSize: 12,
-      radius: 37,
+      radius: 40,
       lineHeight: 1.1
     };
   }
@@ -791,7 +791,7 @@ function getLabelConfig(sectorCount, compact) {
   if (compact) {
     return {
       fontSize: 15,
-      radius: 37,
+      radius: 40,
       lineHeight: 1.1
     };
   }
@@ -799,7 +799,7 @@ function getLabelConfig(sectorCount, compact) {
   if (sectorAngle < MEDIUM_SECTOR_MIN_ANGLE) {
     return {
       fontSize: 12,
-      radius: 39,
+      radius: 41,
       lineHeight: 1.05
     };
   }
@@ -807,14 +807,14 @@ function getLabelConfig(sectorCount, compact) {
   if (sectorAngle < LARGE_SECTOR_MIN_ANGLE) {
     return {
       fontSize: 16,
-      radius: 39,
+      radius: 41,
       lineHeight: 1.1
     };
   }
 
   return {
     fontSize: 22,
-    radius: 39,
+    radius: 41,
     lineHeight: 1.15
   };
 }
@@ -822,13 +822,13 @@ function getLabelConfig(sectorCount, compact) {
 /**
  * Calculate the visual bounds available to one radial label.
  * @param {number} sectorAngle Sector angle in degrees.
- * @param {number} radius Label distance as a percentage of Wheel radius.
+ * @param {number} radius Label distance from center in Wheel percentage coordinates.
  * @returns {{widthPercent: number, heightPercent: number}} Safe label bounds.
  */
 function getLabelBounds(sectorAngle, radius) {
   const halfSectorRadians = (Math.max(0, sectorAngle) * Math.PI) / 360;
-  const sectorChordPercent = radius * Math.tan(halfSectorRadians);
-  const centerDistancePercent = radius / 2;
+  const sectorChordPercent = 2 * radius * Math.tan(halfSectorRadians);
+  const centerDistancePercent = radius;
   const innerAvailablePercent = centerDistancePercent
     - HUB_RADIUS_PERCENT
     - LABEL_EDGE_INSET_PERCENT;
@@ -848,7 +848,7 @@ function getLabelBounds(sectorAngle, radius) {
 /**
  * Calculate the radial position for one Wheel label.
  * @param {number} angle Sector center angle in degrees, where zero points upward.
- * @param {number} radius Radial distance as a percentage of the Wheel radius.
+ * @param {number} radius Radial distance from center in Wheel percentage coordinates.
  * @returns {{x: number, y: number}} Percentage position inside the Wheel.
  */
 function getTextPosition(angle, radius) {
@@ -868,7 +868,10 @@ function getTextPosition(angle, radius) {
  * @returns {string} Inline CSS style string.
  */
 function buildSectorStyle(textPosition, textRotation, bounds) {
-  return `left:${textPosition.x.toFixed(3)}%;top:${textPosition.y.toFixed(3)}%;width:${bounds.widthPercent.toFixed(3)}%;height:${bounds.heightPercent.toFixed(3)}%;transform:translate(-50%, -50%) rotate(${textRotation}deg);`;
+  const left = textPosition.x - bounds.widthPercent / 2;
+  const top = textPosition.y - bounds.heightPercent / 2;
+
+  return `left:${left.toFixed(3)}%;top:${top.toFixed(3)}%;width:${bounds.widthPercent.toFixed(3)}%;height:${bounds.heightPercent.toFixed(3)}%;transform:rotate(${textRotation}deg);`;
 }
 
 /**
