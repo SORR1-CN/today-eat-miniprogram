@@ -1,4 +1,5 @@
 const themeService = require('../../utils/themeService');
+const navigationBar = require('../../utils/navigationBar');
 
 const EMAIL = '2429231431@qq.com';
 
@@ -17,7 +18,10 @@ Page({
   },
 
   onShow() {
-    this.setData({ theme: themeService.getCurrentTheme() });
+    const theme = themeService.getCurrentTheme();
+
+    navigationBar.applyNavigationBarTheme(theme);
+    this.setData({ theme });
   },
 
   onBackTap() {

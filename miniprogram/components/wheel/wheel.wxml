@@ -2,6 +2,7 @@
   <view
     class="wheel__disc"
     style="{{discStyle}} {{discBackgroundStyle}}"
+    bindtransitionend="onDiscTransitionEnd"
   >
     <view
       wx:for="{{sectorItems}}"

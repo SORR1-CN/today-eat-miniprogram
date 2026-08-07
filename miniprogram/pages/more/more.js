@@ -14,12 +14,14 @@ const THEME_OPTIONS = [
 
 Page({
   data: {
-    theme: 'light',
+    theme: themeService.getCurrentTheme(),
     themePreference: 'system',
     themePreferenceLabel: THEME_LABELS.system,
     themeOptions: THEME_OPTIONS,
     showThemeSelector: false,
-    soundEnabled: true
+    soundFeatureAvailable: soundService.isRealtimeTickEnabled(),
+    soundEnabled: true,
+    isLeaving: false
   },
 
   onShow() {
@@ -33,17 +35,27 @@ Page({
       theme: themeService.getCurrentTheme(),
       themePreference,
       themePreferenceLabel: THEME_LABELS[themePreference],
+      soundFeatureAvailable: soundService.isRealtimeTickEnabled(),
       soundEnabled: soundService.getSoundEnabled()
     });
   },
 
   /**
-   * Return to the Home entry page.
+   * Return through WeChat's native navigation animation.
    * @returns {void}
    */
   onHomeTap() {
-    wx.reLaunch({
-      url: '/pages/home/home'
+    if (this.data.isLeaving) {
+      return;
+    }
+
+    this.setData({ isLeaving: true }, () => {
+      wx.navigateBack({
+        delta: 1,
+        fail: () => {
+          this.setData({ isLeaving: false });
+        }
+      });
     });
   },
 

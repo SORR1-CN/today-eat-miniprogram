@@ -1,5 +1,6 @@
 const menuService = require('../../utils/menuService');
 const themeService = require('../../utils/themeService');
+const navigationBar = require('../../utils/navigationBar');
 
 const CATEGORIES = [
   { key: 'meal', label: '正餐' },
@@ -49,7 +50,10 @@ Page({
    * @returns {void}
    */
   onShow() {
-    this.setData({ theme: themeService.getCurrentTheme() });
+    const theme = themeService.getCurrentTheme();
+
+    navigationBar.applyNavigationBarTheme(theme);
+    this.setData({ theme });
     this.loadFoods();
   },
 

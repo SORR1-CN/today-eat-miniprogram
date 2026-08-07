@@ -1,6 +1,7 @@
 const menuService = require('../../utils/menuService');
 const historyService = require('../../utils/historyService');
 const themeService = require('../../utils/themeService');
+const navigationBar = require('../../utils/navigationBar');
 const soundService = require('../../utils/soundService');
 const { randomByCategory } = require('../../utils/random');
 const MOTION_CONFIG = require('../../utils/motionConfig');
@@ -130,7 +131,10 @@ Page({
    * @returns {void}
    */
   onShow() {
-    this.setData({ theme: themeService.getCurrentTheme() });
+    const theme = themeService.getCurrentTheme();
+
+    navigationBar.applyNavigationBarTheme(theme);
+    this.setData({ theme });
 
     if (!this._hasShownOnce) {
       this._hasShownOnce = true;

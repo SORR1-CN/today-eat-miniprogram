@@ -1,4 +1,5 @@
-<view class="more-page ds-page theme-{{theme}}">
+<view class="more-shell theme-{{theme}}">
+<view class="more-page ds-page theme-{{theme}} {{isLeaving ? 'more-page--leaving' : ''}}">
   <view class="more-header">
     <button
       class="more-back"
@@ -36,7 +37,7 @@
       <text class="more-item-arrow" aria-hidden="true">›</text>
     </button>
 
-    <view class="more-item more-sound-item">
+    <view wx:if="{{soundFeatureAvailable}}" class="more-item more-sound-item">
       <view class="more-item-copy">
         <text class="more-item-title">声音效果</text>
         <text class="more-item-subtitle">{{soundEnabled ? '开启' : '关闭'}}</text>
@@ -92,4 +93,5 @@
       <text wx:if="{{item.value === themePreference}}" class="theme-option-check" aria-label="当前选择">✓</text>
     </button>
   </view>
+</view>
 </view>

@@ -45,7 +45,7 @@
     <view class="about-card about-meta-card">
       <view class="about-meta-row">
         <text class="about-meta-label">Version</text>
-        <text class="about-meta-value">v1.0.0</text>
+        <text class="about-meta-value">v1.0.0.1</text>
       </view>
       <view class="about-meta-row about-meta-row--email">
         <text class="about-meta-label">Feedback</text>
@@ -65,8 +65,8 @@
 
     <view class="about-signature">
       <view class="about-signature-block">
-        <text class="about-signature-label">设计初衷</text>
-        <text class="about-signature-text">有时候只是纠结今天吃什么，所以做了这个小工具。</text>
+        <text class="about-signature-label">设计灵感</text>
+        <text class="about-signature-text">作者本人的餐前选择困难症。</text>
       </view>
       <view class="about-signature-block about-signature-block--inline">
         <text class="about-signature-label">作者</text>

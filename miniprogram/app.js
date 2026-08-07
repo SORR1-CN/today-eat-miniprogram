@@ -1,4 +1,5 @@
 const themeService = require('./utils/themeService');
+const navigationBar = require('./utils/navigationBar');
 
 App({
   data: {
@@ -10,6 +11,7 @@ App({
     themeService.watchSystemTheme();
     themeService.subscribe((theme) => {
       this.data.theme = theme;
+      navigationBar.applyNavigationBarTheme(theme);
       const pages = typeof getCurrentPages === 'function' ? getCurrentPages() : [];
       const currentPage = pages[pages.length - 1];
 

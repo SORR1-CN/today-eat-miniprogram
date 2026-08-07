@@ -3,6 +3,7 @@ const storage = require('./storage');
 const SOUND_SETTING_KEY = 'soundEnabled';
 const TICK_SOURCE = '/assets/audio/wheel-tick.wav';
 const MIN_TICK_INTERVAL = 20;
+const REALTIME_TICK_ENABLED = false;
 
 let soundEnabled = null;
 let tickAudio = null;
@@ -40,6 +41,10 @@ function setSoundEnabled(enabled) {
   return nextValue;
 }
 
+function isRealtimeTickEnabled() {
+  return REALTIME_TICK_ENABLED;
+}
+
 function createTickAudio() {
   if (tickAudio || typeof wx.createInnerAudioContext !== 'function') {
     return tickAudio;
@@ -58,7 +63,7 @@ function createTickAudio() {
 }
 
 function playTick() {
-  if (!getSoundEnabled()) {
+  if (!REALTIME_TICK_ENABLED || !getSoundEnabled()) {
     return false;
   }
 
@@ -87,6 +92,7 @@ function playTick() {
 }
 
 module.exports = {
+  isRealtimeTickEnabled,
   getSoundEnabled,
   setSoundEnabled,
   playTick

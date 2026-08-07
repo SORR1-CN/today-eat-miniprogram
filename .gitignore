@@ -12,6 +12,7 @@ miniprogram/project.private.config.json
 node_modules/
 .vscode/
 .idea/
+.workbuddy/
 cache/
 temp/
 tmp/

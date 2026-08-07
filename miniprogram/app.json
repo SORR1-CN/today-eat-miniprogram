@@ -7,5 +7,13 @@
     "pages/history/history",
     "pages/about/about"
   ],
-  "darkmode": true
+  "window": {
+    "navigationBarBackgroundColor": "@navBarBgColor",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "@pageBgColor",
+    "backgroundTextStyle": "light"
+  },
+  "darkmode": true,
+  "themeLocation": "theme.json",
+  "lazyCodeLoading": "requiredComponents"
 }

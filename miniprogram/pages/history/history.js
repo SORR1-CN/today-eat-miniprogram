@@ -1,5 +1,6 @@
 const historyService = require('../../utils/historyService');
 const themeService = require('../../utils/themeService');
+const navigationBar = require('../../utils/navigationBar');
 
 const RESULT_META = {
   meal: { label: '正餐', icon: '🍚' },
@@ -39,7 +40,10 @@ Page({
   },
 
   onShow() {
-    this.setData({ theme: themeService.getCurrentTheme() });
+    const theme = themeService.getCurrentTheme();
+
+    navigationBar.applyNavigationBarTheme(theme);
+    this.setData({ theme });
     this.loadHistory();
   },
 

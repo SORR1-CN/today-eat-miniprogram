@@ -19,7 +19,11 @@ const LABEL_EDGE_INSET_PERCENT = 2;
 const LABEL_SAFE_WIDTH_RATIO = 0.72;
 const LABEL_SAFE_RADIAL_RATIO = 0.82;
 const STOP_OFFSET_RATIO = 0.35;
-const MOTION_FRAME_DELAY = 16;
+const TICK_SAMPLE_DELAY = 16;
+const PREVIEW_SAMPLE_DELAY = 32;
+const TRANSITION_WATCHDOG_TOLERANCE = 320;
+const TRANSITION_END_EARLY_TOLERANCE = 100;
+const PREVIEW_UPDATE_INTERVAL = 32;
 
 /**
  * Normalize an angle to one clockwise turn.
@@ -41,10 +45,16 @@ function normalizeAngle(angle) {
  * @param {number} rotation Total clockwise rotation in degrees.
  * @returns {string} Inline CSS style string.
  */
-function buildDiscStyle(rotation) {
+function buildDiscStyle(rotation, duration, easing) {
   const safeRotation = Number.isFinite(Number(rotation)) ? Number(rotation) : 0;
+  const safeDuration = Number.isFinite(Number(duration)) && Number(duration) > 0
+    ? Number(duration)
+    : 0;
+  const transition = safeDuration > 0
+    ? `transition: transform ${safeDuration}ms ${easing || 'linear'};`
+    : 'transition: none;';
 
-  return `transform: rotate(${safeRotation}deg);`;
+  return `transform: rotate(${safeRotation}deg); ${transition}`;
 }
 
 /**
@@ -144,71 +154,85 @@ function getHermiteProgress(progress, startSlope, endSlope) {
   return startTangent * startSlope + endPosition + endTangent * endSlope;
 }
 
+function formatEasingValue(value) {
+  return Number(value).toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
+}
+
+function getPhaseDefinitions() {
+  const decelerationCurve = MOTION_CONFIG.wheel.decelerationCurve;
+  const glideSlope = MOTION_CONFIG.wheel.glideExponent;
+
+  return [
+    {
+      key: 'acceleration',
+      label: 'Acceleration',
+      easing: 'cubic-bezier(0.333333, 0, 0.666667, 0.333333)'
+    },
+    {
+      key: 'cruise',
+      label: 'Cruise',
+      easing: 'linear'
+    },
+    {
+      key: 'deceleration',
+      label: 'Deceleration',
+      easing: `cubic-bezier(0.333333, ${formatEasingValue(decelerationCurve.startSlope / 3)}, 0.666667, ${formatEasingValue(1 - decelerationCurve.endSlope / 3)})`
+    },
+    {
+      key: 'glide',
+      label: 'Glide',
+      easing: `cubic-bezier(0.333333, ${formatEasingValue(glideSlope / 3)}, 0.666667, 1)`
+    }
+  ];
+}
+
 /**
- * Calculate the total rotation progress and physical phase for an elapsed duration.
- * @param {number} elapsed Elapsed motion time in milliseconds.
- * @param {number} duration Total motion duration in milliseconds.
- * @returns {{progress: number, phase: string}} Total rotation progress and current phase.
+ * Match the cubic transition used by the view layer for Pointer sampling.
+ * With x control points at one-third and two-thirds, CSS time maps directly
+ * to the Hermite parameter and does not require a Bezier solver.
+ * @param {string} phaseKey Motion phase key.
+ * @param {number} progress Normalized elapsed time inside the phase.
+ * @returns {number} Normalized distance inside the phase.
  */
-function getPhysicsProgress(elapsed, duration) {
-  const safeDuration = Math.max(1, Number(duration) || 1);
-  const normalizedTime = Math.min(1, Math.max(0, Number(elapsed) / safeDuration));
-  const phaseRatios = MOTION_CONFIG.wheel.phaseRatios;
-  const distanceRatios = MOTION_CONFIG.wheel.distanceRatios;
-  const accelerationEnd = phaseRatios.acceleration;
-  const cruiseEnd = accelerationEnd + phaseRatios.cruise;
-  const decelerationEnd = cruiseEnd + phaseRatios.deceleration;
+function getPhaseProgress(phaseKey, progress) {
+  const safeProgress = Math.min(1, Math.max(0, Number(progress) || 0));
 
-  if (normalizedTime < accelerationEnd) {
-    const phaseProgress = normalizedTime / accelerationEnd;
-
-    return {
-      progress: distanceRatios.acceleration * phaseProgress * phaseProgress,
-      phase: 'Acceleration'
-    };
+  if (phaseKey === 'acceleration') {
+    return safeProgress * safeProgress;
   }
 
-  if (normalizedTime < cruiseEnd) {
-    const phaseProgress = (normalizedTime - accelerationEnd) / phaseRatios.cruise;
-
-    return {
-      progress: distanceRatios.acceleration + distanceRatios.cruise * phaseProgress,
-      phase: 'Cruise'
-    };
-  }
-
-  if (normalizedTime < decelerationEnd) {
-    const phaseProgress = (normalizedTime - cruiseEnd) / phaseRatios.deceleration;
+  if (phaseKey === 'deceleration') {
     const curve = MOTION_CONFIG.wheel.decelerationCurve;
-    const decelerationProgress = getHermiteProgress(
-      phaseProgress,
-      curve.startSlope,
-      curve.endSlope
-    );
-
-    return {
-      progress: distanceRatios.acceleration
-        + distanceRatios.cruise
-        + distanceRatios.deceleration * decelerationProgress,
-      phase: 'Deceleration'
-    };
+    return getHermiteProgress(safeProgress, curve.startSlope, curve.endSlope);
   }
 
-  const phaseProgress = phaseRatios.glide > 0
-    ? Math.min(1, (normalizedTime - decelerationEnd) / phaseRatios.glide)
-    : 1;
-  const glideProgress = 1 - Math.pow(
-    1 - phaseProgress,
-    MOTION_CONFIG.wheel.glideExponent
-  );
+  if (phaseKey === 'glide') {
+    return getHermiteProgress(safeProgress, MOTION_CONFIG.wheel.glideExponent, 0);
+  }
 
-  return {
-    progress: distanceRatios.acceleration
-      + distanceRatios.cruise
-      + distanceRatios.deceleration
-      + distanceRatios.glide * glideProgress,
-    phase: 'Glide'
-  };
+  return safeProgress;
+}
+
+function buildMotionPhases(startRotation, targetRotation, phaseDurations) {
+  const definitions = getPhaseDefinitions();
+  const distanceRatios = MOTION_CONFIG.wheel.distanceRatios;
+  const totalDistance = targetRotation - startRotation;
+  let cumulativeDistance = 0;
+
+  return definitions.map((definition, index) => {
+    const phaseStart = startRotation + totalDistance * cumulativeDistance;
+    cumulativeDistance += Number(distanceRatios[definition.key]) || 0;
+    const phaseEnd = index === definitions.length - 1
+      ? targetRotation
+      : startRotation + totalDistance * cumulativeDistance;
+
+    return {
+      ...definition,
+      duration: Math.max(0, Number(phaseDurations[definition.key]) || 0),
+      startRotation: phaseStart,
+      endRotation: phaseEnd
+    };
+  });
 }
 
 /**
@@ -219,6 +243,8 @@ function getPhysicsProgress(elapsed, duration) {
  */
 function isActiveRun(component, runKey) {
   return !component._isDetached
+    && component._motionRun
+    && component._motionRun.id === runKey
     && component.data.spinRunKey === runKey
     && (component.data.visualState === 'Spinning' || component.data.visualState === 'Stopping');
 }
@@ -245,48 +271,64 @@ function getDebugContext(component) {
 }
 
 /**
- * Clear the pending Wheel motion frame for a Wheel instance.
+ * Clear timers used for logical sampling and transition recovery.
  * @param {Object} component Wheel component instance.
  * @returns {void}
  */
-function clearAnimationTimer(component) {
-  if (component._frameTimer) {
-    clearTimeout(component._frameTimer);
-    component._frameTimer = null;
+function clearMotionTimers(component) {
+  if (component._sampleTimer) {
+    clearTimeout(component._sampleTimer);
+    component._sampleTimer = null;
+  }
+
+  if (component._phaseWatchdog) {
+    clearTimeout(component._phaseWatchdog);
+    component._phaseWatchdog = null;
   }
 }
 
 /**
  * Return the candidate index currently aligned with the fixed Pointer.
  * @param {Object} component Wheel component instance.
- * @returns {number} Candidate index from the Wheel's rendered rotation angle.
+ * @returns {number} Candidate index from the Wheel's current rotation angle.
  */
 function getCurrentPointerIndex(component) {
   const sectorItems = Array.isArray(component.data.sectorItems) ? component.data.sectorItems : [];
+  const sampledRotation = Number.isFinite(component._sampledRotation)
+    ? component._sampledRotation
+    : component.data.currentRotation;
 
-  return getPointerIndex(component.data.currentRotation, sectorItems.length);
+  return getPointerIndex(sampledRotation, sectorItems.length);
 }
 
 /**
  * Emit the candidate currently aligned with the fixed Pointer.
  * @param {Object} component Wheel component instance.
  * @param {string} runKey Motion run identifier.
+ * @param {boolean} forcePreview If true, always emit preview regardless of throttle.
  * @returns {void}
  */
-function emitPreview(component, runKey) {
+function emitPreview(component, runKey, forcePreview) {
   if (!isActiveRun(component, runKey)) {
     return;
   }
 
   const index = getCurrentPointerIndex(component);
-  const foods = Array.isArray(component.data.foods) ? component.data.foods : [];
-  const food = foods[index] || null;
+  const pointerChanged = component._lastPointerIndex !== index;
 
-  if (component._lastPointerIndex !== index) {
+  if (pointerChanged) {
     const previousIndex = component._lastPointerIndex;
     component._lastPointerIndex = index;
 
-    if (previousIndex >= 0 && index >= 0 && component.data.motionPhase !== 'Stopping') {
+    if (
+      component.data.emitSectorChange
+      && previousIndex >= 0
+      && index >= 0
+      && component.data.motionPhase !== 'Stopping'
+    ) {
+      const foods = Array.isArray(component.data.foods) ? component.data.foods : [];
+      const food = foods[index] || null;
+
       component.triggerEvent('sectorchange', {
         index,
         previousIndex,
@@ -296,77 +338,260 @@ function emitPreview(component, runKey) {
     }
   }
 
-  component.triggerEvent('preview', {
-    index,
-    foodId: food && food.id ? food.id : '',
-    name: food && food.name ? food.name : '—',
-    empty: !food
-  });
+  const now = Date.now();
+  const shouldUpdatePreview = forcePreview === true
+    || (pointerChanged && now - (component._lastPreviewAt || 0) >= PREVIEW_UPDATE_INTERVAL);
+
+  if (shouldUpdatePreview) {
+    const foods = Array.isArray(component.data.foods) ? component.data.foods : [];
+    const food = foods[index] || null;
+
+    component._lastPreviewAt = now;
+    component.triggerEvent('preview', {
+      index,
+      foodId: food && food.id ? food.id : '',
+      name: food && food.name ? food.name : '—',
+      empty: !food
+    });
+  }
 }
 
 /**
- * Render a Wheel animation frame and derive preview data from its rendered rotation angle.
+ * Sample Pointer state from the same phase descriptor used by CSS transition.
+ * This timer never writes visual rotation through setData.
  * @param {Object} component Wheel component instance.
  * @param {string} runKey Motion run identifier.
- * @param {number} startRotation Rotation before this run.
- * @param {number} targetRotation Rotation at the end of the main phase.
- * @param {number} duration Main phase duration in milliseconds.
- * @param {number} startedAt Motion start timestamp.
+ * @param {number} phaseIndex Active phase index.
  * @returns {void}
  */
-function renderMotionFrame(component, runKey, startRotation, targetRotation, duration, startedAt) {
+function sampleMotionPhase(component, runKey, phaseIndex) {
+  if (!isActiveRun(component, runKey) || component._pageHidden) {
+    return;
+  }
+
+  const run = component._motionRun;
+  const phase = run && run.phases[phaseIndex];
+
+  if (!phase || run.phaseIndex !== phaseIndex || !phase.startedAt) {
+    return;
+  }
+
+  component._sampleTimer = null;
+  const elapsed = Date.now() - phase.startedAt;
+  const timeProgress = phase.duration > 0
+    ? Math.min(1, Math.max(0, elapsed / phase.duration))
+    : 1;
+  const distanceProgress = getPhaseProgress(phase.key, timeProgress);
+
+  component._sampledRotation = phase.startRotation
+    + (phase.endRotation - phase.startRotation) * distanceProgress;
+  emitPreview(component, runKey);
+
+  if (timeProgress < 1) {
+    component._sampleTimer = setTimeout(() => {
+      sampleMotionPhase(component, runKey, phaseIndex);
+    }, component.data.emitSectorChange ? TICK_SAMPLE_DELAY : PREVIEW_SAMPLE_DELAY);
+  }
+}
+
+/**
+ * Run work after the current setData payload reaches the view layer.
+ * @param {Object} component Wheel component instance.
+ * @param {Function} callback Work to run after view commit.
+ * @returns {void}
+ */
+function afterViewCommit(component, callback) {
+  if (component._isDetached) {
+    return;
+  }
+
+  if (typeof wx !== 'undefined' && typeof wx.nextTick === 'function') {
+    wx.nextTick(callback);
+    return;
+  }
+
+  setTimeout(callback, 0);
+}
+
+/**
+ * Advance after a confirmed or safely recovered phase boundary.
+ * @param {Object} component Wheel component instance.
+ * @param {string} runKey Motion run identifier.
+ * @param {number} phaseIndex Completed phase index.
+ * @param {string} source Completion source for diagnostics.
+ * @returns {void}
+ */
+function finishMotionPhase(component, runKey, phaseIndex, source) {
   if (!isActiveRun(component, runKey)) {
     return;
   }
 
-  const safeDuration = Math.max(1, Number(duration) || 1);
-  const motion = getPhysicsProgress(Date.now() - startedAt, safeDuration);
-  const rotationAngle = startRotation
-    + (targetRotation - startRotation) * motion.progress;
-  const isFinished = motion.progress >= 1;
+  const run = component._motionRun;
+  const phase = run && run.phases[phaseIndex];
 
-  component._frameTimer = null;
+  if (!phase || run.phaseIndex !== phaseIndex || phase.finished) {
+    return;
+  }
+
+  phase.finished = true;
+  clearMotionTimers(component);
+  component._sampledRotation = phase.endRotation;
+  emitPreview(component, runKey);
+
+  motionDebug.log('wheel.phase.complete', {
+    ...getDebugContext(component),
+    phase: phase.label,
+    source
+  });
+
+  if (phaseIndex < run.phases.length - 1) {
+    beginMotionPhase(component, runKey, phaseIndex + 1);
+    return;
+  }
+
+  startStopping(component, runKey);
+}
+
+/**
+ * Recover a missing transitionend without allowing a timer to reveal Result.
+ * The expected phase target is committed without transition first; only its
+ * view callback may advance the lifecycle.
+ * @param {Object} component Wheel component instance.
+ * @param {string} runKey Motion run identifier.
+ * @param {number} phaseIndex Active phase index.
+ * @param {string} reason Recovery reason.
+ * @returns {void}
+ */
+function recoverMotionPhase(component, runKey, phaseIndex, reason) {
+  if (!isActiveRun(component, runKey)) {
+    return;
+  }
+
+  const run = component._motionRun;
+  const phase = run && run.phases[phaseIndex];
+
+  if (!phase || run.phaseIndex !== phaseIndex || phase.finished || phase.recovering) {
+    return;
+  }
+
+  phase.recovering = true;
+  clearMotionTimers(component);
+  component._sampledRotation = phase.endRotation;
+
+  motionDebug.log('wheel.phase.recover', {
+    ...getDebugContext(component),
+    phase: phase.label,
+    reason
+  });
+
   component.setData({
-    currentRotation: rotationAngle,
-    discStyle: buildDiscStyle(rotationAngle),
-    motionPhase: motion.phase
+    currentRotation: phase.endRotation,
+    discStyle: buildDiscStyle(phase.endRotation)
   }, () => {
-    if (!isActiveRun(component, runKey)) {
-      return;
-    }
+    afterViewCommit(component, () => {
+      if (!isActiveRun(component, runKey)) {
+        return;
+      }
 
-    // Preview reads only the exact rotation angle just committed to the Wheel view.
-    emitPreview(component, runKey);
-
-    if (isFinished) {
-      startStopping(component, runKey);
-      return;
-    }
-
-    component._frameTimer = setTimeout(() => {
-      renderMotionFrame(component, runKey, startRotation, targetRotation, duration, startedAt);
-    }, MOTION_FRAME_DELAY);
+      phase.recovering = false;
+      finishMotionPhase(component, runKey, phaseIndex, reason);
+    });
   });
 }
 
 /**
- * Start Wheel motion frames after the initial rotation state has rendered.
+ * Start one compositor-driven transition phase.
  * @param {Object} component Wheel component instance.
  * @param {string} runKey Motion run identifier.
- * @param {number} startRotation Rotation before this run.
- * @param {number} targetRotation Rotation at the end of the main phase.
- * @param {number} duration Main phase duration in milliseconds.
+ * @param {number} phaseIndex Phase index to start.
  * @returns {void}
  */
-function startMotionFrames(component, runKey, startRotation, targetRotation, duration) {
-  renderMotionFrame(
-    component,
-    runKey,
-    startRotation,
-    targetRotation,
-    duration,
-    Date.now()
-  );
+function beginMotionPhase(component, runKey, phaseIndex) {
+  if (!isActiveRun(component, runKey)) {
+    return;
+  }
+
+  const run = component._motionRun;
+  const phase = run && run.phases[phaseIndex];
+
+  if (!phase) {
+    recoverMotionPhase(component, runKey, Math.max(0, phaseIndex - 1), 'missing-phase');
+    return;
+  }
+
+  clearMotionTimers(component);
+  run.phaseIndex = phaseIndex;
+  phase.finished = false;
+  phase.recovering = false;
+  phase.startedAt = 0;
+  component._sampledRotation = phase.startRotation;
+
+  component.setData({
+    currentRotation: phase.endRotation,
+    motionPhase: phase.label,
+    discStyle: buildDiscStyle(phase.endRotation, phase.duration, phase.easing)
+  }, () => {
+    if (
+      !isActiveRun(component, runKey)
+      || component._pageHidden
+      || run.phaseIndex !== phaseIndex
+    ) {
+      return;
+    }
+
+    // Calibrate the logical sampler when the transition style reaches the view.
+    phase.startedAt = Date.now();
+    sampleMotionPhase(component, runKey, phaseIndex);
+
+    if (phase.duration <= 0) {
+      recoverMotionPhase(component, runKey, phaseIndex, 'zero-duration');
+      return;
+    }
+
+    component._phaseWatchdog = setTimeout(() => {
+      recoverMotionPhase(component, runKey, phaseIndex, 'transition-watchdog');
+    }, phase.duration + TRANSITION_WATCHDOG_TOLERANCE);
+  });
+}
+
+/**
+ * Accept only the transform transition belonging to the current run and phase.
+ * @param {Object} component Wheel component instance.
+ * @param {Object} event Mini Program transitionend event.
+ * @returns {void}
+ */
+function handleDiscTransitionEnd(component, event) {
+  const propertyName = event && event.detail ? event.detail.propertyName : '';
+
+  if (propertyName && propertyName !== 'transform') {
+    return;
+  }
+
+  const run = component._motionRun;
+
+  if (!run || component._pageHidden || !isActiveRun(component, run.id)) {
+    return;
+  }
+
+  const phaseIndex = run.phaseIndex;
+  const phase = run.phases[phaseIndex];
+
+  if (!phase || phase.finished || phase.recovering) {
+    return;
+  }
+
+  const elapsed = Date.now() - phase.startedAt;
+
+  if (elapsed + TRANSITION_END_EARLY_TOLERANCE < phase.duration) {
+    motionDebug.log('wheel.phase.stale-transitionend', {
+      ...getDebugContext(component),
+      phase: phase.label,
+      elapsed
+    });
+    return;
+  }
+
+  finishMotionPhase(component, run.id, phaseIndex, 'transitionend');
 }
 
 /**
@@ -374,10 +599,11 @@ function startMotionFrames(component, runKey, startRotation, targetRotation, dur
  * @param {Object} component Wheel component instance.
  * @returns {void}
  */
-function completeRotation(component) {
+function completeRotation(component, runKey) {
   if (
+    !isActiveRun(component, runKey)
+    ||
     (component.data.visualState !== 'Spinning' && component.data.visualState !== 'Stopping')
-    || !component.data.spinRunKey
     || component.data.motionPhase !== 'Stopping'
     || component.data.completeSent
     || component._completionLocked
@@ -387,7 +613,7 @@ function completeRotation(component) {
 
   component._completionLocked = true;
   motionDebug.log('wheel.complete.locked', getDebugContext(component));
-  clearAnimationTimer(component);
+  clearMotionTimers(component);
 
   component.setData({ completeSent: true }, () => {
     component.triggerEvent('complete', {
@@ -408,7 +634,7 @@ function startStopping(component, runKey) {
     return;
   }
 
-  clearAnimationTimer(component);
+  clearMotionTimers(component);
 
   motionDebug.log('wheel.phase.stopping', {
     ...getDebugContext(component),
@@ -420,15 +646,21 @@ function startStopping(component, runKey) {
     currentRotation: component.data.targetRotation,
     discStyle: buildDiscStyle(component.data.targetRotation)
   }, () => {
-    // The final preview uses the exact final Wheel angle before the result is revealed.
-    emitPreview(component, runKey);
-    component.triggerEvent('stopping');
-    completeRotation(component);
+    afterViewCommit(component, () => {
+      if (!isActiveRun(component, runKey)) {
+        return;
+      }
+
+      // Result can only follow an exact final transform committed to the view.
+      emitPreview(component, runKey, true);
+      component.triggerEvent('stopping');
+      completeRotation(component, runKey);
+    });
   });
 }
 
 /**
- * Start one physical Wheel rotation with a rendered rotation-angle data source.
+ * Start one physical Wheel rotation.
  * @param {Object} component Wheel component instance.
  * @param {number} targetAngle Target sector angle in degrees.
  * @param {number} duration Rotation duration in milliseconds.
@@ -439,13 +671,11 @@ function startRotation(component, targetAngle, duration) {
   const safeDuration = Number.isFinite(Number(duration)) && Number(duration) >= 0
     ? Number(duration)
     : MOTION_CONFIG.wheel.duration;
-  const runKey = `${safeTargetAngle}:${safeDuration}`;
+  const runSequence = (component._runSequence || 0) + 1;
+  const runKey = `wheel-${Date.now()}-${runSequence}`;
 
-  if (component.data.spinRunKey === runKey) {
-    return;
-  }
-
-  clearAnimationTimer(component);
+  component._runSequence = runSequence;
+  clearMotionTimers(component);
   component._isDetached = false;
   component._completionLocked = false;
 
@@ -455,9 +685,18 @@ function startRotation(component, targetAngle, duration) {
     : 0;
 
   component._lastPointerIndex = getPointerIndex(startRotationValue, sectorCount);
+  component._lastPreviewAt = 0;
   const resolvedTargetAngle = resolveStopAngle(safeTargetAngle, sectorCount);
   const targetRotation = getTargetRotation(startRotationValue, resolvedTargetAngle);
   const phaseDurations = getPhaseDurations(safeDuration);
+  const phases = buildMotionPhases(startRotationValue, targetRotation, phaseDurations);
+
+  component._motionRun = {
+    id: runKey,
+    phaseIndex: -1,
+    phases
+  };
+  component._sampledRotation = startRotationValue;
 
   motionDebug.log('wheel.start', {
     ...getDebugContext(component),
@@ -481,7 +720,9 @@ function startRotation(component, targetAngle, duration) {
       return;
     }
 
-    startMotionFrames(component, runKey, startRotationValue, targetRotation, safeDuration);
+    afterViewCommit(component, () => {
+      beginMotionPhase(component, runKey, 0);
+    });
   });
 }
 
@@ -510,7 +751,8 @@ function handleVisualStateChange(component, visualState, targetAngle, duration) 
     return;
   }
 
-  clearAnimationTimer(component);
+  clearMotionTimers(component);
+  component._motionRun = null;
   component._completionLocked = false;
   component._lastPointerIndex = null;
   component.setData({
@@ -525,7 +767,7 @@ function handleVisualStateChange(component, visualState, targetAngle, duration) 
  * Return the display constraints for a dynamic Wheel label.
  * @param {number} sectorCount Number of sectors in the current Wheel.
  * @param {boolean} compact Whether the Wheel is rendered in the Combo layout.
- * @returns {{fontSize: number, radius: number, width: number, maxHeight: number, lineHeight: number}} Label display settings.
+ * @returns {{fontSize: number, radius: number, lineHeight: number}} Label display settings.
  */
 function getLabelConfig(sectorCount, compact) {
   const sectorAngle = sectorCount > 0 ? DEGREES_PER_TURN / sectorCount : 0;
@@ -579,8 +821,6 @@ function getLabelConfig(sectorCount, compact) {
 
 /**
  * Calculate the visual bounds available to one radial label.
- * The width follows the local sector chord at the label radius, while the
- * height stays between the central hub and the outer Wheel edge.
  * @param {number} sectorAngle Sector angle in degrees.
  * @param {number} radius Label distance as a percentage of Wheel radius.
  * @returns {{widthPercent: number, heightPercent: number}} Safe label bounds.
@@ -731,6 +971,10 @@ Component({
     duration: {
       type: Number,
       value: 0
+    },
+    emitSectorChange: {
+      type: Boolean,
+      value: false
     }
   },
 
@@ -766,11 +1010,40 @@ Component({
     }
   },
 
+  methods: {
+    onDiscTransitionEnd(event) {
+      handleDiscTransitionEnd(this, event);
+    }
+  },
+
   lifetimes: {
+    attached() {
+      this._isDetached = false;
+      this._pageHidden = false;
+    },
+
     detached() {
       this._isDetached = true;
-      clearAnimationTimer(this);
+      clearMotionTimers(this);
+      this._motionRun = null;
       this._lastPointerIndex = null;
+    }
+  },
+
+  pageLifetimes: {
+    hide() {
+      this._pageHidden = true;
+      clearMotionTimers(this);
+    },
+
+    show() {
+      const wasHidden = this._pageHidden;
+      this._pageHidden = false;
+      const run = this._motionRun;
+
+      if (wasHidden && run && isActiveRun(this, run.id)) {
+        recoverMotionPhase(this, run.id, run.phaseIndex, 'page-resume');
+      }
     }
   }
 });

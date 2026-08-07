@@ -1,3 +1,9 @@
+.more-shell {
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--ds-bg, #FFF9F5);
+}
+
 .more-page {
   box-sizing: border-box;
   min-height: 100vh;
@@ -6,7 +12,10 @@
   padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
   background: var(--ds-bg, #FFF9F5);
   color: var(--ds-text, #1F2933);
-  animation: more-page-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.more-page--leaving {
+  pointer-events: none;
 }
 
 .more-header {
@@ -217,18 +226,6 @@
   opacity: 0.72;
   transform: translateY(1rpx) scale(0.98);
   box-shadow: var(--ds-shadow-pressed);
-}
-
-@keyframes more-page-in {
-  from {
-    opacity: 0;
-    transform: translateY(8rpx);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 @keyframes more-item-in {

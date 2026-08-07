@@ -4,9 +4,9 @@
 
 ## Status
 
-v1.0.0 released.
+v1.0.0.1 released as the first stable release.
 
-Current version focuses on a local-first decision experience, including Wheel interaction, Combo selection, history management, theme system and sound feedback.
+Current version focuses on a stable local-first decision experience, including Wheel interaction, Combo selection, history management and the theme system.
 
 ## 核心功能
 
@@ -15,13 +15,13 @@ Current version focuses on a local-first decision experience, including Wheel in
 - 支持系统菜单与用户自定义菜单管理。
 - 结果确认后保存本地历史记录，最多保留 50 条。
 - 支持跟随系统、浅色和深色主题。
-- Wheel 旋转提供轻量 sector tick 音效，并可随时关闭。
+- 实时 Wheel tick 音效暂时关闭，相关扩展能力保留供后续版本继续优化。
 
 ## 产品体验
 
 产品强调快速进入、温暖视觉和克制反馈。Wheel 是主要交互焦点，Pointer 固定在顶部，Preview 展示当前选择，Result 用于最终确认。
 
-转盘 Motion 包含轻微加速、高速巡航、非线性减速和最后滑移。音效响应真实的 Pointer sector 变化，不通过时间间隔模拟。
+转盘 Motion 包含轻微加速、高速巡航、非线性减速和最后滑移。Pointer Preview 由轻量 sampler 同步，视觉旋转由 CSS transition 完成。
 
 ## 技术特点
 
