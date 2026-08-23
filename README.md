@@ -1,10 +1,10 @@
-# 吃啥？
+# 食盘由缘
 
-「吃啥？」是一个本地优先的微信小程序，用轻量随机转盘帮助你快速结束“今天吃什么”的选择纠结。
+「食盘由缘」是一个本地优先的微信小程序，产品简称「吃啥」。它用轻量随机转盘帮助你快速结束“今天吃什么”的选择纠结。
 
 ## Status
 
-v1.0.0.1 released as the first stable release.
+食盘由缘 v1.0.0.2 adds direct sharing to friends and WeChat Moments.
 
 Current version focuses on a stable local-first decision experience, including Wheel interaction, Combo selection, history management and the theme system.
 

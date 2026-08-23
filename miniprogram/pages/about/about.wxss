@@ -89,10 +89,11 @@
 }
 
 .about-mark {
+  display: block;
   width: 112rpx;
   height: 112rpx;
-  border-radius: 36rpx;
-  transform: rotate(-4deg);
+  border-radius: 28rpx;
+  box-shadow: 0 8rpx 22rpx rgba(74, 54, 34, 0.18);
 }
 
 .about-product-name {

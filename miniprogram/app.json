@@ -8,6 +8,7 @@
     "pages/about/about"
   ],
   "window": {
+    "navigationBarTitleText": "食盘由缘",
     "navigationBarBackgroundColor": "@navBarBgColor",
     "navigationBarTextStyle": "black",
     "backgroundColor": "@pageBgColor",

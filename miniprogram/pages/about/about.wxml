@@ -8,7 +8,7 @@
     >‹ 返回</button>
     <view class="about-heading">
       <text class="about-eyebrow">ABOUT</text>
-      <text class="about-title">关于吃啥？</text>
+      <text class="about-title">食盘由缘</text>
     </view>
     <button
       class="about-nav-button about-home-button"
@@ -20,12 +20,14 @@
 
   <view class="about-content">
     <view class="about-intro">
-      <view class="about-mark brand-mark" aria-hidden="true">
-        <view class="brand-mark__plate"></view>
-        <view class="brand-mark__pointer"></view>
-      </view>
+      <image
+        class="about-mark"
+        src="/assets/images/app-icon.jpg"
+        mode="aspectFill"
+        aria-hidden="true"
+      />
       <text class="about-product-name">吃啥？</text>
-      <text class="about-product-description">一个帮助你快速决定每日饮食的随机转盘小工具。</text>
+      <text class="about-product-description">一个帮助你快速决定每日饮食的小工具。</text>
       <text class="about-intro-note">把纠结交给一点点运气。</text>
     </view>
 
@@ -45,7 +47,7 @@
     <view class="about-card about-meta-card">
       <view class="about-meta-row">
         <text class="about-meta-label">Version</text>
-        <text class="about-meta-value">v1.0.0.1</text>
+        <text class="about-meta-value">v1.0.0.2</text>
       </view>
       <view class="about-meta-row about-meta-row--email">
         <text class="about-meta-label">Feedback</text>

@@ -1,7 +1,12 @@
 # Changelog
 
+## v1.0.0.2
+
+- 首页支持分享给好友和分享到朋友圈，分享后统一进入「食盘由缘」首页。
+
 ## v1.0.0.1 - First Stable Release
 
+- 正式产品名称统一为「食盘由缘」，产品简称为「吃啥」。
 - 完成真机稳定性验证，Single Spin、Combo、Preview 与 Result 流程正常。
 - Wheel 视觉旋转使用 CSS transition，JS sampler 仅同步 Pointer Preview 和生命周期状态。
 - 优化移动设备运行压力，修复随机卡顿并将 Preview 更新稳定在约 30fps。

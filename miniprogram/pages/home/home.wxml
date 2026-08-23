@@ -8,12 +8,14 @@
       hover-stay-time="100"
       bindtap="onMoreTap"
     >☰</button>
-    <view class="home-brand" aria-label="吃啥">
-      <view class="home-brand-mark brand-mark" aria-hidden="true">
-        <view class="brand-mark__plate"></view>
-        <view class="brand-mark__pointer"></view>
-      </view>
-      <text class="home-brand-name">吃啥？</text>
+    <view class="home-brand" aria-label="食盘由缘">
+      <image
+        class="home-brand-mark"
+        src="/assets/images/app-icon.jpg"
+        mode="aspectFill"
+        aria-hidden="true"
+      />
+      <text class="home-brand-name">食盘由缘</text>
     </view>
   </view>
 
