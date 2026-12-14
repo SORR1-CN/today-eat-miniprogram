@@ -62,5 +62,4 @@ Feedback: 2429231431@qq.com
 
 ## License
 
-This repository is currently published for project demonstration.
-Usage, modification, and redistribution rights are not granted unless explicitly permitted by the author.
+MIT © SORR1-CN. See [LICENSE](LICENSE) for details.
